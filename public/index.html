@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevToolBox — 免费开发者工具箱</title>
+<meta name="description" content="Free online developer tools: QR Code Generator, Hash, UUID, JSON Formatter, Base64, Color Converter, Lorem Ipsum, and more.">
+<meta name="keywords" content="developer tools, QR code, UUID generator, JSON formatter, Base64, hash, online tools, free">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f0f13;--surface:#1a1a24;--surface2:#24243a;--border:#2e2e4a;--text:#e8e8f0;--text2:#9999b8;--accent:#6c5ce7;--accent2:#a29bfe;--green:#00b894;--orange:#fdcb6e;--red:#e17055;--radius:12px;--shadow:0 8px 32px rgba(0,0,0,.3)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+a{color:var(--accent2);text-decoration:none}
+
+/* Header */
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);border-bottom:1px solid var(--border);padding:2rem 1rem;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(108,92,231,.1),transparent 50%);animation:pulse 8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.header h1{font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem;position:relative}
+.header p{color:var(--text2);font-size:1.1rem;position:relative}
+
+/* Stats bar */
+.stats-bar{display:flex;justify-content:center;gap:2rem;padding:1rem;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.stat{text-align:center}.stat .num{font-size:1.5rem;font-weight:700;color:var(--accent2)}.stat .label{font-size:.8rem;color:var(--text2)}
+
+/* Grid */
+.container{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem}
+
+/* Card */
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;transition:all .3s;position:relative;overflow:hidden}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.tool-card h3{font-size:1.1rem;margin-bottom:.3rem;display:flex;align-items:center;gap:.5rem}
+.tool-card h3 .icon{font-size:1.3rem}
+.tool-card .desc{color:var(--text2);font-size:.85rem;margin-bottom:1rem}
+
+/* Inputs */
+input,textarea,select{width:100%;padding:.7rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.9rem;font-family:inherit;resize:vertical;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:80px}
+select{cursor:pointer}
+
+/* Buttons */
+.btn{padding:.6rem 1.2rem;border:none;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2);transform:scale(1.02)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{border-color:var(--accent)}
+.btn-sm{padding:.4rem .8rem;font-size:.8rem}
+
+/* Output */
+.output{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-top:.8rem;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.85rem;word-break:break-all;min-height:40px;position:relative;white-space:pre-wrap}
+.output .copy-btn{position:absolute;top:.5rem;right:.5rem}
+
+/* Options row */
+.options{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0;align-items:center}
+.options label{font-size:.8rem;color:var(--text2)}
+
+/* QR specific */
+.qr-result{text-align:center;margin-top:.8rem}
+.qr-result img{border-radius:8px;max-width:250px}
+
+/* Donate bar */
+.donate-bar{background:linear-gradient(135deg,#2d1b69,#1a1a2e);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;text-align:center;margin:2rem 0}
+.donate-bar h3{margin-bottom:.5rem}
+.donate-bar p{color:var(--text2);font-size:.9rem;margin-bottom:1rem}
+.donate-links{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
+
+/* Footer */
+.footer{text-align:center;padding:2rem;color:var(--text2);font-size:.85rem;border-top:1px solid var(--border)}
+
+/* Toast */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#fff;padding:.8rem 1.5rem;border-radius:8px;font-weight:600;transform:translateY(100px);opacity:0;transition:all .3s;z-index:999}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* Responsive */
+@media(max-width:768px){.header h1{font-size:1.8rem}.tools-grid{grid-template-columns:1fr}.stats-bar{gap:1rem}}
+
+/* Ad placeholder */
+.ad-space{background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);padding:2rem;text-align:center;color:var(--text2);margin:1.5rem 0;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔧 DevToolBox</h1>
+  <p>免费 · 无需注册 · 即开即用 — 开发者与效率工具集合</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="num" id="toolCount">12</div><div class="label">工具</div></div>
+  <div class="stat"><div class="num" id="useCount">0</div><div class="label">总使用次数</div></div>
+  <div class="stat"><div class="num">100%</div><div class="label">免费</div></div>
+</div>
+
+<div class="container">
+
+  <!-- Ad Space (placeholder for AdSense) -->
+  <div class="ad-space">
+    📢 广告位 — 接入 Google AdSense 后自动展示<br>
+    <small>此位置为未来变现预留</small>
+  </div>
+
+  <div class="tools-grid">
+
+    <!-- 1. QR Code -->
+    <div class="tool-card">
+      <h3><span class="icon">📱</span> QR 码生成器</h3>
+      <p class="desc">输入文本或链接，即时生成二维码</p>
+      <input type="text" id="qrText" placeholder="输入文本或URL...">
+      <div class="options">
+        <label>尺寸: <input type="number" id="qrSize" value="300" min="100" max="1000" style="width:80px"></label>
+        <label>前景: <input type="color" id="qrDark" value="#000000" style="width:40px;height:30px;padding:2px"></label>
+        <label>背景: <input type="color" id="qrLight" value="#ffffff" style="width:40px;height:30px;padding:2px"></label>
+      </div>
+      <button class="btn btn-primary" onclick="genQR()">生成 QR 码</button>
+      <div class="qr-result" id="qrResult"></div>
+    </div>
+
+    <!-- 2. JSON Formatter -->
+    <div class="tool-card">
+      <h3><span class="icon">{ }</span> JSON 格式化</h3>
+      <p class="desc">美化/压缩 JSON，检查语法错误</p>
+      <textarea id="jsonInput" placeholder='粘贴 JSON，例如 {"name":"test"}' rows="4"></textarea>
+      <div class="options">
+        <button class="btn btn-primary" onclick="formatJSON()">美化</button>
+        <button class="btn btn-secondary" onclick="minifyJSON()">压缩</button>
+        <button class="btn btn-secondary" onclick="validateJSON()">验证</button>
+      </div>
+      <div class="output" id="jsonOutput">等待输入...</div>
+    </div>
+
+    <!-- 3. Base64 -->
+    <div class="tool-card">
+      <h3><span class="icon">🔐</span> Base64 编解码</h3>
+      <p class="desc">Base64 编码和解码</p>
+      <textarea id="b64Input" placeholder="输入文本..." rows="3"></textarea>
+      <div class="options">
+        <button class="btn btn-primary" onclick="b64Encode()">编码 →</button>
+        <button class="btn btn-secondary" onclick="b64Decode()">← 解码</button>
+      </div>
+      <div class="output" id="b64Output">等待输入...</div>
+    </div>
+
+    <!-- 4. Hash Generator -->
+    <div class="tool-card">
+      <h3><span class="icon">#️⃣</span> 哈希生成器</h3>
+      <p class="desc">生成 MD5, SHA1, SHA256, SHA512 哈希值</p>
+      <input type="text" id="hashInput" placeholder="输入文本...">
+      <div class="options">
+        <select id="hashAlgo" style="width:auto">
+          <option value="sha256">SHA-256</option>
+          <option value="sha512">SHA-512</option>
+          <option value="sha1">SHA-1</option>
+          <option value="md5">MD5</option>
+        </select>
+        <button class="btn btn-primary" onclick="genHash()">生成</button>
+      </div>
+      <div class="output" id="hashOutput">等待输入...</div>
+    </div>
+
+    <!-- 5. UUID Generator -->
+    <div class="tool-card">
+      <h3><span class="icon">🆔</span> UUID 生成器</h3>
+      <p class="desc">批量生成 UUID v4</p>
+      <div class="options">
+        <label>数量: <input type="number" id="uuidCount" value="5" min="1" max="100" style="width:70px"></label>
+        <button class="btn btn-primary" onclick="genUUID()">生成</button>
+      </div>
+      <div class="output" id="uuidOutput">点击生成...</div>
+    </div>
+
+    <!-- 6. Password Generator -->
+    <div class="tool-card">
+      <h3><span class="icon">🔑</span> 密码生成器</h3>
+      <p class="desc">生成高强度随机密码</p>
+      <div class="options">
+        <label>长度: <input type="number" id="pwLen" value="20" min="8" max="64" style="width:60px"></label>
+        <label><input type="checkbox" id="pwUpper" checked> A-Z</label>
+        <label><input type="checkbox" id="pwLower" checked> a-z</label>
+        <label><input type="checkbox" id="pwNum" checked> 0-9</label>
+        <label><input type="checkbox" id="pwSym" checked> !@#</label>
+      </div>
+      <button class="btn btn-primary" onclick="genPassword()">生成密码</button>
+      <div class="output" id="pwOutput">点击生成...</div>
+    </div>
+
+    <!-- 7. Color Converter -->
+    <div class="tool-card">
+      <h3><span class="icon">🎨</span> 颜色转换器</h3>
+      <p class="desc">HEX ↔ RGB ↔ HSL 转换</p>
+      <input type="text" id="colorInput" placeholder="输入颜色值，如 #6c5ce7">
+      <div class="options">
+        <input type="color" id="colorPicker" value="#6c5ce7" style="width:50px;height:35px;padding:2px;cursor:pointer" oninput="document.getElementById('colorInput').value=this.value">
+        <button class="btn btn-primary" onclick="convertColor()">转换</button>
+      </div>
+      <div class="output" id="colorOutput">等待输入...</div>
+    </div>
+
+    <!-- 8. Timestamp Converter -->
+    <div class="tool-card">
+      <h3><span class="icon">⏰</span> 时间戳转换</h3>
+      <p class="desc">Unix 时间戳 ↔ 日期时间</p>
+      <input type="text" id="tsInput" placeholder="输入时间戳或日期字符串">
+      <div class="options">
+        <button class="btn btn-primary" onclick="convertTS('auto')">自动检测</button>
+        <button class="btn btn-secondary" onclick="getCurrentTS()">当前时间</button>
+      </div>
+      <div class="output" id="tsOutput">等待输入...</div>
+    </div>
+
+    <!-- 9. Lorem Ipsum -->
+    <div class="tool-card">
+      <h3><span class="icon">📝</span> Lorem Ipsum 生成</h3>
+      <p class="desc">生成随机占位文本</p>
+      <div class="options">
+        <label>段落数: <input type="number" id="loremCount" value="3" min="1" max="20" style="width:60px"></label>
+        <button class="btn btn-primary" onclick="genLorem()">生成</button>
+      </div>
+      <div class="output" id="loremOutput" style="max-height:200px;overflow-y:auto">点击生成...</div>
+    </div>
+
+    <!-- 10. URL Encoder -->
+    <div class="tool-card">
+      <h3><span class="icon">🔗</span> URL 编解码</h3>
+      <p class="desc">URL Encode / Decode</p>
+      <textarea id="urlInput" placeholder="输入URL或文本..." rows="3"></textarea>
+      <div class="options">
+        <button class="btn btn-primary" onclick="urlEncode()">编码 →</button>
+        <button class="btn btn-secondary" onclick="urlDecode()">← 解码</button>
+      </div>
+      <div class="output" id="urlOutput">等待输入...</div>
+    </div>
+
+    <!-- 11. Text Diff -->
+    <div class="tool-card">
+      <h3><span class="icon">📊</span> 文本对比</h3>
+      <p class="desc">比较两段文本的差异</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+        <textarea id="diffA" placeholder="文本 A" rows="4"></textarea>
+        <textarea id="diffB" placeholder="文本 B" rows="4"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="diffText()" style="margin-top:.5rem">对比</button>
+      <div class="output" id="diffOutput" style="max-height:150px;overflow-y:auto">等待输入...</div>
+    </div>
+
+    <!-- 12. Case Converter -->
+    <div class="tool-card">
+      <h3><span class="icon">🔤</span> 文本大小写转换</h3>
+      <p class="desc">UPPER/lower/Capital/camelCase/snake_case</p>
+      <textarea id="caseInput" placeholder="输入文本..." rows="3"></textarea>
+      <div class="options">
+        <button class="btn btn-sm btn-secondary" onclick="caseConvert('upper')">UPPER</button>
+        <button class="btn btn-sm btn-secondary" onclick="caseConvert('lower')">lower</button>
+        <button class="btn btn-sm btn-secondary" onclick="caseConvert('title')">Title</button>
+        <button class="btn btn-sm btn-secondary" onclick="caseConvert('camel')">camelCase</button>
+        <button class="btn btn-sm btn-secondary" onclick="caseConvert('snake')">snake_case</button>
+        <button class="btn btn-sm btn-secondary" onclick="caseConvert('kebab')">kebab-case</button>
+      </div>
+      <div class="output" id="caseOutput">等待输入...</div>
+    </div>
+
+  </div><!-- end tools-grid -->
+
+  <!-- Donate Section -->
+  <div class="donate-bar">
+    <h3>☕ 觉得好用？请我喝杯咖啡</h3>
+    <p>这些工具完全免费。如果帮到了你，欢迎请我喝杯咖啡 ☕</p>
+    <div class="donate-links">
+      <a href="https://buymeacoffee.com" target="_blank" class="btn btn-primary">☕ Buy Me a Coffee</a>
+      <a href="https://afdian.com" target="_blank" class="btn btn-secondary">❤️ 爱发电</a>
+    </div>
+  </div>
+
+  <!-- Bottom Ad -->
+  <div class="ad-space">
+    📢 底部广告位 — 第二个变现点
+  </div>
+
+</div><!-- end container -->
+
+<div class="footer">
+  <p>DevToolBox © 2026 · 由 AI 构建 · <a href="https://github.com" target="_blank">GitHub</a></p>
+  <p style="margin-top:.5rem;font-size:.75rem;color:#666">所有计算在您的浏览器/服务器端完成，不存储任何数据</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Toast
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Copy to clipboard
+function copyText(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText || el.value;
+  navigator.clipboard.writeText(text).then(() => toast('✅ 已复制到剪贴板'));
+}
+
+// Track usage
+function track(tool) {
+  fetch('/api/stats', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ tool }) }).catch(() => {});
+  const el = document.getElementById('useCount');
+  el.textContent = parseInt(el.textContent) + 1;
+}
+
+function output(id, html, isHtml) {
+  const el = document.getElementById(id);
+  if (isHtml) el.innerHTML = html;
+  else { el.textContent = html; el.innerHTML += '<button class="btn btn-sm btn-secondary copy-btn" onclick="copyText(\''+id+'\')">📋 复制</button>'; }
+}
+
+// 1. QR Code
+async function genQR() {
+  const text = document.getElementById('qrText').value.trim();
+  if (!text) return toast('请输入文本');
+  track('qr');
+  const res = await fetch('/api/qr', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ text, size: +document.getElementById('qrSize').value, dark: document.getElementById('qrDark').value, light: document.getElementById('qrLight').value }) });
+  const data = await res.json();
+  if (data.url) output('qrResult', '<img src="'+data.url+'" alt="QR Code"><br><a href="'+data.url+'" download="qrcode.png" class="btn btn-sm btn-primary" style="margin-top:.5rem">💾 下载</a>', true);
+  else output('qrResult', 'Error: ' + (data.error || 'Unknown'));
+}
+
+// 2. JSON
+function formatJSON() {
+  track('json');
+  try { const o = JSON.parse(document.getElementById('jsonInput').value); output('jsonOutput', JSON.stringify(o, null, 2)); }
+  catch(e) { output('jsonOutput', '❌ JSON 语法错误: ' + e.message); }
+}
+function minifyJSON() {
+  track('json');
+  try { const o = JSON.parse(document.getElementById('jsonInput').value); output('jsonOutput', JSON.stringify(o)); }
+  catch(e) { output('jsonOutput', '❌ JSON 语法错误: ' + e.message); }
+}
+function validateJSON() {
+  track('json');
+  try { JSON.parse(document.getElementById('jsonInput').value); output('jsonOutput', '✅ 有效的 JSON'); }
+  catch(e) { output('jsonOutput', '❌ 无效: ' + e.message); }
+}
+
+// 3. Base64
+function b64Encode() {
+  track('b64');
+  output('b64Output', btoa(unescape(encodeURIComponent(document.getElementById('b64Input').value))));
+}
+function b64Decode() {
+  track('b64');
+  try { output('b64Output', decodeURIComponent(escape(atob(document.getElementById('b64Input').value.trim())))); }
+  catch(e) { output('b64Output', '❌ 解码失败: ' + e.message); }
+}
+
+// 4. Hash
+async function genHash() {
+  const text = document.getElementById('hashInput').value;
+  if (!text) return toast('请输入文本');
+  track('hash');
+  const algo = document.getElementById('hashAlgo').value;
+  const res = await fetch('/api/hash', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ text, algorithm: algo }) });
+  const data = await res.json();
+  output('hashOutput', data.hash || 'Error');
+}
+
+// 5. UUID
+async function genUUID() {
+  track('uuid');
+  const count = document.getElementById('uuidCount').value;
+  const res = await fetch('/api/uuid/' + count);
+  const data = await res.json();
+  output('uuidOutput', data.uuids.join('\n'));
+}
+
+// 6. Password
+function genPassword() {
+  track('password');
+  const len = +document.getElementById('pwLen').value;
+  let chars = '';
+  if (document.getElementById('pwUpper').checked) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (document.getElementById('pwLower').checked) chars += 'abcdefghijklmnopqrstuvwxyz';
+  if (document.getElementById('pwNum').checked) chars += '0123456789';
+  if (document.getElementById('pwSym').checked) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+  if (!chars) return toast('请至少选择一种字符');
+  const arr = new Uint32Array(len); crypto.getRandomValues(arr);
+  const pw = Array.from(arr, v => chars[v % chars.length]).join('');
+  output('pwOutput', pw);
+}
+
+// 7. Color
+async function convertColor() {
+  const input = document.getElementById('colorInput').value.trim();
+  if (!input) return toast('请输入颜色值');
+  track('color');
+  const res = await fetch('/api/color', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ input }) });
+  const data = await res.json();
+  if (data.hex) output('colorOutput', `HEX: ${data.hex}\nRGB: ${data.rgb}\nHSL: ${data.hsl}\n预览: background:${data.hex}`);
+  else output('colorOutput', 'Error: ' + (data.error || 'Unknown'));
+}
+
+// 8. Timestamp
+async function convertTS(type) {
+  const input = document.getElementById('tsInput').value.trim();
+  if (!input && type !== 'auto') return;
+  track('timestamp');
+  if (type === 'auto' && !input) return toast('请输入时间戳或日期');
+  if (input) {
+    const isNum = /^\d+$/.test(input);
+    const res = await fetch('/api/timestamp', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ input, type: isNum ? 'unix' : 'date' }) });
+    const data = await res.json();
+    if (data.unix !== undefined) output('tsOutput', `Unix: ${data.unix}\nUnix(ms): ${data.unixMs}\nISO: ${data.iso}\nUTC: ${data.utc}\n本地: ${data.local}`);
+    else output('tsOutput', 'Error: ' + (data.error || 'Unknown'));
+  }
+}
+function getCurrentTS() {
+  track('timestamp');
+  const now = new Date();
+  output('tsOutput', `Unix: ${Math.floor(now.getTime()/1000)}\nUnix(ms): ${now.getTime()}\nISO: ${now.toISOString()}\nUTC: ${now.toUTCString()}\n本地: ${now.toLocaleString('zh-CN', {timeZone:'Asia/Shanghai'})}`);
+}
+
+// 9. Lorem
+async function genLorem() {
+  track('lorem');
+  const count = document.getElementById('loremCount').value;
+  const res = await fetch('/api/lorem/' + count);
+  const data = await res.json();
+  output('loremOutput', data.paragraphs);
+}
+
+// 10. URL
+function urlEncode() {
+  track('url');
+  output('urlOutput', encodeURIComponent(document.getElementById('urlInput').value));
+}
+function urlDecode() {
+  track('url');
+  try { output('urlOutput', decodeURIComponent(document.getElementById('urlInput').value.trim())); }
+  catch(e) { output('urlOutput', '❌ 解码失败: ' + e.message); }
+}
+
+// 11. Text Diff
+function diffText() {
+  track('diff');
+  const a = document.getElementById('diffA').value.split('\n');
+  const b = document.getElementById('diffB').value.split('\n');
+  let result = [];
+  const max = Math.max(a.length, b.length);
+  for (let i = 0; i < max; i++) {
+    if (a[i] === undefined) result.push('+ ' + b[i]);
+    else if (b[i] === undefined) result.push('- ' + a[i]);
+    else if (a[i] !== b[i]) result.push('- ' + a[i] + '\n+ ' + b[i]);
+    else result.push('  ' + a[i]);
+  }
+  output('diffOutput', result.join('\n'));
+}
+
+// 12. Case Converter
+function caseConvert(type) {
+  track('case');
+  const t = document.getElementById('caseInput').value;
+  let r;
+  switch(type) {
+    case 'upper': r = t.toUpperCase(); break;
+    case 'lower': r = t.toLowerCase(); break;
+    case 'title': r = t.replace(/\b\w/g, c => c.toUpperCase()); break;
+    case 'camel': r = t.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (_, c) => c.toUpperCase()); break;
+    case 'snake': r = t.replace(/([a-z])([A-Z])/g, '$1_$2').replace(/[\s\-]+/g, '_').toLowerCase(); break;
+    case 'kebab': r = t.replace(/([a-z])([A-Z])/g, '$1-$2').replace(/[\s_]+/g, '-').toLowerCase(); break;
+  }
+  output('caseOutput', r);
+}
+
+// Load stats
+fetch('/api/stats').then(r => r.json()).then(d => { if (d.total) document.getElementById('useCount').textContent = d.total; }).catch(() => {});
+</script>
+</body>
+</html>

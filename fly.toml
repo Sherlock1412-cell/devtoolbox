@@ -1,0 +1,16 @@
+{
+  "name": "devtoolbox",
+  "description": "Free developer & productivity tools",
+  "keywords": ["developer", "tools", "qr-code", "json", "uuid", "hash", "base64"],
+  "repo": "",
+  "build": {
+    "dockerfilePath": "Dockerfile"
+  },
+  "deploy": {
+    "startCommand": "npm start",
+    "healthcheckPath": "/",
+    "env": {
+      "PORT": "3000"
+    }
+  }
+}
